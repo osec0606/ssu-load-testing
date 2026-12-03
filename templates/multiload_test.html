@@ -1,55 +1,45 @@
-{% extends 'base.html' %} {% block normal_content %}
-<div class="page">
-  {% block content %}
-  <div class="pageHeader">Multi Load Test</div>
-  <div class="pageRole">If the URLs you want to test have different endpoints, add them to the test using the 'Add URL' button and enter the number of requests you want to send.
-  </div>
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import allowed_note, presets, run_button with context %}
+{% block title %}Compare Pages · SSU Load Testing{% endblock %}
+{% block heading %}Compare Pages{% endblock %}
+{% block normal_content %}
+<div class="pageIntro">
+  <h1>Compare Pages</h1>
+  <p>Test several pages with the same settings, one after another, and see which one is slowest.</p>
+</div>
 
-  <div class="formContent">
-    <div class="scanbar">
-      <form
-        id="multiLoadTestForm"
-        class="loadTestForm"
-        style="
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-        "
-        method="post"
-      >
-        <div id="urlInputsContainer">
-          
-          <div class="inputDiv">
-            <div class="inputDiv" id="urlInput0">
-              URL: <br />
-              <input type="text" size="32" class="input" id="urls0" />
-              <div class="submit-container">
-                <button type="button" onclick="addUrlInput()">Add URL</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <br /><br />
-        <div class="inputDiv">
-          <div class="inputDiv" id="urlInput0">
-            Number of Requests: <br />
-            <input
-              type="number"
-              name="num_requests"
-              size="5"
-              class="input"
-              id="num_requests"
-            /><br />
-            <div class="submit-container">
-              <button type="submit">Start Load Test</button>
-            </div>
-          </div>
-        </div>
-      </form>
+<form id="multiLoadTestForm" class="card">
+  <div class="field">
+    <label for="newUrl">Pages to compare <span class="hint">(up to {{ limits.urls }})</span></label>
+    <div class="inline">
+      <input type="text" id="newUrl" placeholder="https://your-site.com/page" />
+      <button type="button" class="btn secondary" id="addUrlButton">{{ icon('plus', 18) }} Add</button>
+    </div>
+    <ul id="urlList" class="urlList"></ul>
+    <p class="emptyList" id="emptyList">No pages added yet. Type an address and press Add (or Enter).</p>
+    {{ allowed_note() }}
+  </div>
+  <div class="field">
+    <label>How busy?</label>
+    {{ presets('num_requests', 'concurrency', [
+      ('Light', 50, 5, '50 requests per page · 5 at once'),
+      ('Normal', 200, 20, '200 requests per page · 20 at once'),
+    ]) }}
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="num_requests">Requests per page</label>
+      <input type="number" id="num_requests" name="num_requests" min="1" max="{{ limits.requests }}" value="50" required />
+    </div>
+    <div class="field">
+      <label for="concurrency">Visitors at the same time</label>
+      <input type="number" id="concurrency" name="concurrency" min="1" max="{{ limits.users }}" value="5" required />
     </div>
   </div>
-  {% endblock %}
+  <div class="formActions">{{ run_button('Compare pages') }}</div>
+</form>
 
-  <div id="tablesContainer"></div>
-</div>
+<div id="tablesContainer"></div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/multiLoadTest.js') }}"></script>{% endblock %}

@@ -1,26 +1,31 @@
-{% extends 'base.html' %} {% block normal_content %}
-<div class="page">
-  <div class="pageHeader">Generate Report</div>
-  <div class="pageRole">Enter the URL for which you wish to generate a report.</div>
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Reports · SSU Load Testing{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block normal_content %}
+<div class="pageIntro">
+  <h1>Reports</h1>
+  <p>Download a PDF with every test run against a site: the key numbers, the slowest requests and a
+     plain-English summary for each run.</p>
+</div>
 
+{% if error %}<div class="notice error">{{ icon('info', 18) }}<span>{{ error }}</span></div>{% endif %}
+
+<div class="card">
+  {% if known_urls %}
   <form action="/generate_report" method="post">
-    <div class="scanbar">
-      <div class="inputDiv">
-        <div class="inputDiv">
-    
-
-          <input
-            type="text"
-            name="url"
-            placeholder="Enter URL for report"
-            required
-          />
-          <div class="submit-container">
-            <button type="submit">Generate Report</button>
-          </div>
-        </div>
-      </div>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="field">
+      <label for="reportUrl">Site</label>
+      <select id="reportUrl" name="url" required>
+        {% for url in known_urls|sort %}<option value="{{ url }}">{{ url.replace(',', ', ') }}</option>{% endfor %}
+      </select>
+      <span class="hint">Only sites you have already tested are listed.</span>
     </div>
+    <button type="submit" class="btn">{{ icon('download', 18) }} Download PDF</button>
   </form>
+  {% else %}
+  <p class="hint">Nothing to report yet. <a href="/load-test">Run a test</a> first; its site will then appear here.</p>
+  {% endif %}
 </div>
 {% endblock %}

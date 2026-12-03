@@ -1,0 +1,40 @@
+{% from '_icons.html' import icon %}
+
+{% macro allowed_note() -%}
+<div class="allowed">{{ icon('shield', 16) }}
+  <span>For safety, only these sites can be tested:
+    {% for h in allowed_hosts %}<code>{{ h }}</code>{% if not loop.last %} {% endif %}{% endfor %}</span>
+</div>
+{%- endmacro %}
+
+{% macro url_field(id='url', name='url', label='Website address', placeholder='https://your-site.com', required=True) -%}
+<div class="field">
+  <label for="{{ id }}">{{ label }}</label>
+  <input type="text" id="{{ id }}" name="{{ name }}" placeholder="{{ placeholder }}" autocomplete="url"
+         {% if required %}required{% endif %} />
+  {{ allowed_note() }}
+</div>
+{%- endmacro %}
+
+{# Preset buttons fill the two number fields named in targets. #}
+{% macro presets(first, second, options) -%}
+<div class="presets" data-targets="{{ first }},{{ second }}">
+  {% for label, a, b, note in options %}
+  <button type="button" class="preset{% if loop.index == 1 %} selected{% endif %}" data-values="{{ a }},{{ b }}">
+    <b>{{ label }}</b><span>{{ note }}</span>
+  </button>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro run_button(label='Run test') -%}
+<button type="submit" class="btn runButton">{{ icon('gauge', 18) }}<span>{{ label }}</span></button>
+{%- endmacro %}
+
+{% macro pill(v) -%}
+{% if v %}<span class="pill {{ v.level }}">{{ v.label }}</span>{% else %}<span class="pill neutral">—</span>{% endif %}
+{%- endmacro %}
+
+{% macro ms(seconds) -%}
+{% if seconds is none %}—{% elif seconds < 1 %}{{ '%.0f' % (seconds * 1000) }} ms{% else %}{{ '%.2f' % seconds }} s{% endif %}
+{%- endmacro %}

@@ -1,40 +1,18 @@
-{% extends 'base.html' %} {% block normal_content %}
-<body>
-  <div class="page">
-    <div class="pageHeader">K6 Load Test Results</div>
-    <div
-      style="width: fit-content"
-      class="formContent mx-auto text-white loadTestResult"
-    >
-      {% if error_message %}
-      <p>Error: {{ error_message }}</p>
-      {% else %}
-      <p>{{ output_message | safe }}</p>
-      {% endif %} {% if csv_file %}
-      <p class="mt-6">
-        Results CSV File:
-        <a href="{{ url_for('static', filename=csv_file) }}">{{ csv_file }}</a>
-      </p>
-      {% endif %} {% if plot_filename %}
-      <img
-        src="{{ url_for('static', filename=plot_filename) }}"
-        alt="Load Test Plot"
-      />
-      {% endif %}
-
-      <div class="submit-container mt-6">
-        <button>
-          <a style="background: none" href="/k6-load-test">Run another test</a>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    var hamburger = document.querySelector(".hamburger");
-    hamburger.addEventListener("click", function () {
-      document.querySelector("body").classList.toggle("active");
-    });
-  </script>
-</body>
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}k6 Cloud Test · SSU Load Testing{% endblock %}
+{% block heading %}k6 Cloud Test{% endblock %}
+{% block normal_content %}
+<div class="pageIntro"><h1>k6 Cloud Test</h1></div>
+<div class="card">
+  {% if error %}
+  <div class="notice error">{{ icon('info', 18) }}<span>k6 could not start the test: {{ error }}</span></div>
+  {% elif analysis_url %}
+  <div class="notice success">{{ icon('check', 18) }}<span>The test is running on k6 Cloud.</span></div>
+  <p><a class="btn" href="{{ analysis_url }}" target="_blank" rel="noopener">Open live results {{ icon('arrow', 18) }}</a></p>
+  {% else %}
+  <div class="notice info">{{ icon('info', 18) }}<span>The test started, but k6 did not return a results link. Check your k6 Cloud dashboard.</span></div>
+  {% endif %}
+  <p><a href="/k6-load-test">Run another test</a></p>
+</div>
 {% endblock %}

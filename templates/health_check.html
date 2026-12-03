@@ -1,38 +1,22 @@
 {% extends 'base.html' %}
-
+{% from '_icons.html' import icon %}
+{% block title %}Server Health · SSU Load Testing{% endblock %}
+{% block heading %}Server Health{% endblock %}
 {% block normal_content %}
-<div class="page">
-  <h1 style="color: #fff">Health Check Monitor</h1>
-  <button id="checkButton">Check Health Status</button>
-  <div id="healthStatus" style="display: none;"></div> 
-  <script>
-    document.getElementById("checkButton").addEventListener("click", function () {
-      loadingSplash("add");
-      fetch("/health_check", {
-        headers: {
-          Accept: "application/json", 
-        },
-      })
-      .then((response) => response.json())
-      .then((data) => {
-        loadingSplash("remove");
-        displayDot("healthCheck");
-        let healthStatusDiv = document.getElementById("healthStatus");
-        healthStatusDiv.innerHTML = ""; 
-        for (let server in data) {
-          let status = data[server];
-          let statusText = document.createElement("p");
-          statusText.textContent = `${server}: ${status}`;
-          healthStatusDiv.appendChild(statusText);
-        }
-        healthStatusDiv.style.display = "block"; 
-        console.log(data);
-      })
-      .catch((error) => {
-        console.error("Error fetching health status:", error);
-        loadingSplash("remove");
-      });
-    });
-  </script>
+<div class="pageIntro">
+  <h1>Server Health</h1>
+  <p>Checks whether each of your servers answers with a success status right now.</p>
+</div>
+
+<div class="card">
+  <ul class="serverList" id="healthStatus">
+    {% for server in servers %}
+    <li class="server" data-server="{{ server }}"><span>{{ server }}</span><span class="pill neutral">Not checked yet</span></li>
+    {% endfor %}
+  </ul>
+  <button class="btn" id="checkButton">{{ icon('activity', 18) }}<span>Check now</span></button>
+  <p class="hint" style="margin-top:14px">The servers checked are set with <code>HEALTH_CHECK_URLS</code>. Without it, two demo
+     endpoints of this app are used: one healthy, one that always fails.</p>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/healthCheck.js') }}"></script>{% endblock %}

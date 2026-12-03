@@ -1,30 +1,52 @@
-{% extends 'base.html' %} {% block normal_content %}
-<div class="page">
-  <div class="tableContent">
-    <table id="resultsTable">
+{% extends 'base.html' %}
+{% from '_macros.html' import pill, ms with context %}
+{% block title %}History · SSU Load Testing{% endblock %}
+{% block heading %}History{% endblock %}
+{% block normal_content %}
+<div class="pageIntro">
+  <h1>History</h1>
+  <p>Every test you have run, newest first. Search or sort by any column.</p>
+</div>
+
+<div class="card">
+  {% if scans %}
+  <div class="tableWrap">
+    <table id="resultsTable" class="plain">
       <thead>
         <tr>
-          <th>ID</th>
-          <th>Test Type</th>
-          <th>Created At</th>
-          <th>URL</th>
-          <th>Message</th>
-          <th>Details</th>
+          <th>Result</th><th>When</th><th>Test</th><th>Site</th><th>Requests</th><th>At once</th>
+          <th>Success</th><th>Typical</th><th>95% within</th><th>Slowest 1%</th><th>Details</th>
         </tr>
       </thead>
       <tbody>
-        {% for result in test_results %}
+        {% for scan in scans %}
+        {% set row = scan.row %}
         <tr>
-          <td>{{ result.id }}</td>
-          <td>{{ result.test_type }}</td>
-          <td>{{ result.created_at }}</td>
-          <td>{{ result.url }}</td>
-          <td>{{ result.message }}</td>
-          <td>{{ result.details }}</td>
+          <td>{{ pill(scan.verdict) }}</td>
+          <td class="num">{{ row.created_at.strftime('%d %b, %H:%M') }}</td>
+          <td>{{ scan.name }}</td>
+          <td class="urlCell">{{ row.url.replace(',', ', ') }}</td>
+          {% if scan.latency %}
+          <td class="num">{{ scan.requests }}</td>
+          <td class="num">{{ scan.users }}</td>
+          <td class="num">{{ '%.0f' % scan.success }}%</td>
+          <td class="num">{{ ms(scan.latency.p50) }}</td>
+          <td class="num">{{ ms(scan.latency.p95) }}</td>
+          <td class="num">{{ ms(scan.latency.p99) }}</td>
+          {% else %}
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+          {% endif %}
+          <td><details><summary>Show</summary><p class="summaryText">{{ row.message }}</p></details></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+  <p class="hint">No tests yet. <a href="/load-test">Run a quick test</a> and it will appear here.</p>
+  {% endif %}
 </div>
+{% endblock %}
+{% block scripts %}
+{% if scans %}<script>new simpleDatatables.DataTable("#resultsTable", { perPage: 15, perPageSelect: [15, 50, 100] });</script>{% endif %}
 {% endblock %}

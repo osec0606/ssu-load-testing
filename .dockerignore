@@ -5,3 +5,7 @@ __pycache__/
 instance/
 .git/
 *.db
+.DS_Store
+tests/
+docs/
+.github/

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import pill, ms with context %}
+{% block heading %}Home{% endblock %}
+{% block normal_content %}
+<section class="hero">
+  <h1>How does your website hold up when lots of people visit?</h1>
+  <p>Send realistic traffic to your site and get a plain-English answer: how fast it responds, how
+     steady it is, and whether anything breaks.</p>
+  <a class="btn light" href="/load-test">Start a quick test {{ icon('arrow', 18) }}</a>
+  <div class="steps">
+    <div class="step"><span class="stepNo">1</span><b>Enter your site</b>Paste the address of a page you own.</div>
+    <div class="step"><span class="stepNo">2</span><b>Pick how busy</b>Choose a preset, or set the number of visitors yourself.</div>
+    <div class="step"><span class="stepNo">3</span><b>Read the verdict</b>Fast, slow or failing — with the numbers behind it.</div>
+  </div>
+</section>
+
+<div class="cardGrid">
+  <a class="toolCard" href="/load-test">
+    <span class="toolIcon">{{ icon('gauge') }}</span><h3>Quick Test</h3>
+    <p>Check how fast one page answers when several visitors arrive at once.</p>
+    <span class="go">Open {{ icon('arrow', 16) }}</span>
+  </a>
+  <a class="toolCard" href="/multi-load-test">
+    <span class="toolIcon">{{ icon('layers') }}</span><h3>Compare Pages</h3>
+    <p>Test several pages with the same settings and see which one is slowest.</p>
+    <span class="go">Open {{ icon('arrow', 16) }}</span>
+  </a>
+  <a class="toolCard" href="/send_requests">
+    <span class="toolIcon">{{ icon('users') }}</span><h3>Simulate Visitors</h3>
+    <p>Imitate a group of people who each browse the page several times.</p>
+    <span class="go">Open {{ icon('arrow', 16) }}</span>
+  </a>
+  <a class="toolCard" href="/health_check">
+    <span class="toolIcon">{{ icon('activity') }}</span><h3>Server Health</h3>
+    <p>See at a glance which of your servers are up and which are failing.</p>
+    <span class="go">Open {{ icon('arrow', 16) }}</span>
+  </a>
+  <a class="toolCard" href="/generate_report">
+    <span class="toolIcon">{{ icon('file') }}</span><h3>Reports</h3>
+    <p>Download a PDF of every test run against a site, to share or keep.</p>
+    <span class="go">Open {{ icon('arrow', 16) }}</span>
+  </a>
+  <a class="toolCard" href="/k6-load-test">
+    <span class="toolIcon">{{ icon('cloud') }}</span><h3>k6 Cloud Test</h3>
+    <p>For bigger tests: ramp traffic up and down from k6's cloud servers.</p>
+    <span class="go">Open {{ icon('arrow', 16) }}</span>
+  </a>
+</div>
+
+<div class="card">
+  <h2>Recent tests</h2>
+  {% if recent %}
+  <div class="tableWrap">
+    <table class="plain">
+      <thead><tr><th>Result</th><th>Site</th><th>Test</th><th>95% within</th><th>Success</th><th>When</th></tr></thead>
+      <tbody>
+        {% for s in recent %}
+        <tr>
+          <td>{{ pill(s.verdict) }}</td>
+          <td class="urlCell">{{ s.row.url.replace(',', ', ') }}</td>
+          <td>{{ s.name }}</td>
+          <td class="num">{{ ms(s.latency.p95) if s.latency else '—' }}</td>
+          <td class="num">{{ '%.0f%%' % s.success if s.success is not none else '—' }}</td>
+          <td class="num">{{ s.row.created_at.strftime('%d %b, %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p><a href="/previous_scans">See all tests {{ icon('arrow', 14) }}</a></p>
+  {% else %}
+  <p class="hint">No tests yet. <a href="/load-test">Run your first quick test</a> — it takes a few seconds.</p>
+  {% endif %}
+</div>
+{% endblock %}
